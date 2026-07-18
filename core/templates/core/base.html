@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ restaurant.language|default:'ru' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#06090f">
+    <meta name="description" content="{{ restaurant.name|default:'Ресторан' }} — заказ еды онлайн. Доставка и самовывоз.">
+    
+    <!-- Open Graph tags for rich links -->
+    <meta property="og:title" content="{{ restaurant.name|default:'Ресторан' }} — Доставка еды">
+    <meta property="og:description" content="{{ restaurant.welcome_text|default:'Заказывайте любимые блюда с доставкой прямо сейчас!' }}">
+    <meta property="og:type" content="website">
+    
+    <title>{% block title %}{{ restaurant.name|default:'Ресторан' }} — Доставка еды{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- Telegram Web App -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="bg-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="app-container">
+        <header class="glass-header" id="main-header">
+            <div class="header-content">
+                <div class="brand">
+                    <div class="logo-icon">🔥</div>
+                    <div class="brand-text">
+                        <h1>{{ restaurant.name|default:"RestoBot" }}</h1>
+                        <span class="brand-tagline">Вкусная доставка</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <div class="cart-icon ripple" id="cart-toggle">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                        </svg>
+                        <span class="cart-badge" id="cart-badge">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="site-footer reveal">
+            <div class="footer-links">
+                <a href="#">📸 Instagram</a>
+                <a href="#">📱 Telegram</a>
+                <a href="#">🌐 Наш сайт</a>
+            </div>
+            <p>© 2026 {{ restaurant.name|default:"RestoBot" }}. Все права защищены.</p>
+            <p style="margin-top: 8px; font-size: 0.7rem; opacity: 0.7;">Powered by RestoBot MVP</p>
+        </footer>
+    </div>
+    
+    <!-- Floating Cart Button for Mobile -->
+    <button class="floating-cart-btn" id="floating-cart-btn">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+        </svg>
+        <span class="float-badge" id="float-cart-badge">0</span>
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        window.RESTO_ID = {{ restaurant.id|default:1 }};
+        window.CURRENCY = "{{ restaurant.currency|default:'UZS' }}";
+        window.API_BASE = "/api/";
+    </script>
+    <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

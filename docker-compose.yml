@@ -1,0 +1,82 @@
+# One docker-compose per client. Copy this folder, change .env, done.
+version: "3.9"
+services:
+  db:
+    image: postgres:16-alpine
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: restobot
+      POSTGRES_USER: restobot
+      POSTGRES_PASSWORD: restobot
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  web:
+    build: .
+    command: sh -c "python manage.py migrate && python manage.py collectstatic --noinput && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+      - staticfiles:/app/staticfiles
+    ports:
+      - "8000:8000"
+    env_file: .env
+    depends_on:
+      - db
+      - redis
+    environment:
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: restobot
+      DB_USER: restobot
+      DB_PASSWORD: restobot
+      DB_HOST: db
+      DB_PORT: "5432"
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+
+  bot:
+    build: .
+    command: python bot/bot.py
+    volumes:
+      - .:/app
+    env_file: .env
+    depends_on:
+      - web
+    environment:
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: restobot
+      DB_USER: restobot
+      DB_PASSWORD: restobot
+      DB_HOST: db
+      DB_PORT: "5432"
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      API_BASE_URL: http://web:8000/api
+
+  celery:
+    build: .
+    command: celery -A config worker -l info
+    volumes:
+      - .:/app
+    env_file: .env
+    depends_on:
+      - web
+      - redis
+    environment:
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: restobot
+      DB_USER: restobot
+      DB_PASSWORD: restobot
+      DB_HOST: db
+      DB_PORT: "5432"
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+
+volumes:
+  pgdata:
+  staticfiles:
