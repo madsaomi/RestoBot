@@ -19,11 +19,14 @@ db.sqlite3
 media/
 media_root/
 
-# IDEs and Editors
+# IDEs, Editors and Agents
 .idea/
 .vscode/
 *.swp
 *.swo
+.kilocode/
+.mimocode/
+.kilo/
 
 # Docker
 .dockerignore
