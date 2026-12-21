@@ -139,6 +139,12 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', createRipple);
     });
 
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+    }
+
     // ---- Toast ----
     function showToast(message, type = '') {
         let toast = document.querySelector('.toast');
@@ -151,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (type === 'success') icon = '✅';
         if (type === 'error') icon = '❌';
 
-        toast.innerHTML = `<span class="toast-icon">${icon}</span> <span class="toast-text">${message}</span>`;
+        toast.innerHTML = `<span class="toast-icon">${icon}</span> <span class="toast-text">${escapeHtml(message)}</span>`;
         toast.className = 'toast' + (type ? ' ' + type : '');
         
         requestAnimationFrame(() => {
@@ -199,13 +205,13 @@ document.addEventListener('DOMContentLoaded', () => {
             div.className = 'cart-item';
             div.innerHTML = `
                 <div class="cart-item-info">
-                    <h4>${item.name}</h4>
+                    <h4>${escapeHtml(item.name)}</h4>
                     <span class="cart-item-price">${formatPrice(item.price * item.qty)} ${window.CURRENCY}</span>
                 </div>
                 <div class="cart-item-controls">
-                    <button class="qty-btn dec ripple" data-id="${id}">−</button>
+                    <button class="qty-btn dec ripple" data-id="${escapeHtml(id)}">−</button>
                     <span class="cart-item-qty">${item.qty}</span>
-                    <button class="qty-btn inc ripple" data-id="${id}">+</button>
+                    <button class="qty-btn inc ripple" data-id="${escapeHtml(id)}">+</button>
                 </div>
             `;
             cartItemsContainer.appendChild(div);
