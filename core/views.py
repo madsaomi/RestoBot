@@ -54,27 +54,45 @@ class OrderViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin,
         This is the single call the bot makes when the user confirms the cart.
         """
         data = request.data
+        restaurant_id = data.get("restaurant")
+        customer_id = data.get("customer")
         items = data.get("items", [])
-        if not items:
+        if not restaurant_id or not customer_id:
+            return Response(
+                {"error": "restaurant and customer are required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not isinstance(items, list) or not items:
             return Response(
                 {"error": "items list is required and must not be empty"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        customer = get_object_or_404(Customer, pk=customer_id, restaurant_id=restaurant_id)
+        parsed_items = []
+        for item in items:
+            menu_item_id = item.get("menu_item") if isinstance(item, dict) else None
+            quantity = item.get("quantity") if isinstance(item, dict) else None
+            if not menu_item_id or isinstance(quantity, bool) or not isinstance(quantity, int) or quantity < 1:
+                return Response(
+                    {"error": "each item requires menu_item and positive integer quantity"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            parsed_items.append((menu_item_id, quantity))
         with transaction.atomic():
             order = Order.objects.create(
-                restaurant_id=data["restaurant"],
-                customer_id=data["customer"],
+                restaurant_id=restaurant_id,
+                customer=customer,
                 order_type=data.get("order_type", Order.TYPE_DELIVERY),
                 delivery_address=data.get("delivery_address", ""),
                 comment=data.get("comment", ""),
             )
             created_items = []
-            for item in items:
-                menu_item = get_object_or_404(MenuItem, pk=item["menu_item"])
+            for menu_item_id, quantity in parsed_items:
+                menu_item = get_object_or_404(MenuItem, pk=menu_item_id, restaurant_id=restaurant_id)
                 created_items.append(OrderItem(
                     order=order,
                     menu_item=menu_item,
-                    quantity=item["quantity"],
+                    quantity=quantity,
                     price=menu_item.price,
                 ))
             OrderItem.objects.bulk_create(created_items)
